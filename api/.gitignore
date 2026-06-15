@@ -11,10 +11,12 @@ npm-debug.log*
 
 # Env files
 .env*
-!.env.example
+.env.example
 
 # OS / editor
 .DS_Store
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+prisma/db-dev.db

@@ -1,19 +1,30 @@
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 import { PrismaClient } from '@prisma/client'
 import { isProduction } from '../config/env'
 
-/**
- * Cliente Prisma como singleton.
- *
- * En desarrollo, el hot-reload puede crear múltiples instancias y agotar
- * las conexiones; por eso lo cacheamos en `globalThis`.
- */
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
+const globalForPrisma = globalThis as {
+  prisma?: PrismaClient
+}
+
+const databaseUrl = process.env.DATABASE_URL
+
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL no está definida')
+}
+
+const adapter = new PrismaBetterSqlite3({
+  url: databaseUrl,
+})
 
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: isProduction ? ['error'] : ['query', 'warn', 'error'],
+    adapter,
+    log: isProduction
+      ? ['error']
+      : ['query', 'warn', 'error'],
   })
 
-if (!isProduction)
+if (!isProduction) {
   globalForPrisma.prisma = prisma
+}
